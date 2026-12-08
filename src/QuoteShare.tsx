@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { cardPalettes, createQuoteCard, prepareQuote, quoteLength } from './quote-card'
+import { cardPalettes, createQuoteCard, prepareQuote, verifyQuote } from './quote-card'
 import type { QuoteSource } from './quote-card'
 import './QuoteShare.css'
 
@@ -8,16 +8,15 @@ function CloseIcon() {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
 }
 
-function QuoteComposer({ source, initialText, onClose }: { source: QuoteSource; initialText: string; onClose: () => void }) {
+// 문장은 고칠 수 없다. 원고와 확인을 마친 문장 그대로 카드에 담는다.
+function QuoteComposer({ source, text, onClose }: { source: QuoteSource; text: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [text, setText] = useState(initialText)
   const [palette, setPalette] = useState(0)
   const [large, setLarge] = useState(false)
   const [image, setImage] = useState<{ url: string; file: File } | null>(null)
   const [message, setMessage] = useState('')
   const [sharing, setSharing] = useState(false)
   const validText = prepareQuote(text)
-  const count = quoteLength(text.replace(/\s+/g, ' ').trim())
   const renderKey = `${validText ?? ''}:${palette}:${large}`
   const [readyKey, setReadyKey] = useState('')
   const ready = !!image && readyKey === renderKey && !!validText
@@ -79,10 +78,9 @@ function QuoteComposer({ source, initialText, onClose }: { source: QuoteSource; 
       <div className="quote-composer-grid">
         <figure className="quote-preview-area"><div className="quote-preview" aria-busy={!ready}>{image ? <img src={image.url} alt="선택한 문장으로 만든 카드 미리보기" width="1080" height="1920" /> : <p>미리보기 준비 중…</p>}</div></figure>
         <div className="quote-options">
-          <p id="quote-dialog-description" className="sr-only">문장과 카드 색상을 선택한 뒤 이미지를 저장하거나 공유하세요.</p>
-          <label className="quote-label" htmlFor="quote-text">문장 <span aria-live="polite" data-invalid={count > 240}>{count} / 240</span></label>
-          <textarea id="quote-text" value={text} rows={4} onChange={event => { setText(event.target.value); setMessage('') }} aria-invalid={!validText} aria-describedby={!validText ? 'quote-text-error' : undefined} />
-          {!validText && <p id="quote-text-error" className="quote-error">1~240자 이내의 문장을 입력해주세요.</p>}
+          <p id="quote-dialog-description" className="sr-only">카드 색상을 선택한 뒤 이미지를 저장하거나 공유하세요.</p>
+          <p className="quote-label">선택한 문장</p>
+          <blockquote className="quote-text">{text}</blockquote>
           <div className="quote-style-controls">
             <div className="quote-style-heading"><span aria-hidden="true">카드 색상</span><button type="button" className="quote-font-button" aria-pressed={large} title={large ? '기본 크기로 보기' : '글자 크게 보기'} onClick={() => { setLarge(value => !value); setMessage('') }}>글자 크게</button></div>
             <fieldset className="quote-colors"><legend className="sr-only">카드 색상</legend>{cardPalettes.map((color, index) => <label key={color.id} style={{ '--swatch': color.panel } as CSSProperties}><input type="radio" name="quote-color" value={color.id} checked={palette === index} onChange={() => { setPalette(index); setMessage('') }} /><span className="quote-color-dot" /><span>{color.name}</span></label>)}</fieldset>
@@ -98,6 +96,7 @@ function QuoteComposer({ source, initialText, onClose }: { source: QuoteSource; 
 export default function QuoteShare({ source, children }: { source: QuoteSource; children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState('')
+  const [verified, setVerified] = useState<string | null>(null)
   const [composing, setComposing] = useState<string | null>(null)
   const [reachedEnd, setReachedEnd] = useState(false)
   const contentEnd = useRef<HTMLSpanElement>(null)
@@ -109,12 +108,14 @@ export default function QuoteShare({ source, children }: { source: QuoteSource; 
       timer = setTimeout(() => {
         const selection = window.getSelection()
         const range = selection?.rangeCount ? selection.getRangeAt(0) : null
-        setSelected(selection && !selection.isCollapsed && range && content.current?.contains(range.commonAncestorContainer) ? selection.toString().replace(/\s+/g, ' ').trim() : '')
+        const raw = selection && !selection.isCollapsed && range && content.current?.contains(range.commonAncestorContainer) ? selection.toString() : ''
+        setSelected(raw.replace(/\s+/g, ' ').trim())
+        setVerified(raw ? verifyQuote(raw, source.passages) : null)
       }, 180)
     }
     document.addEventListener('selectionchange', update)
     return () => { clearTimeout(timer); document.removeEventListener('selectionchange', update) }
-  }, [])
+  }, [source.passages])
 
   useEffect(() => {
     if (!contentEnd.current || !('IntersectionObserver' in window)) return
@@ -124,7 +125,7 @@ export default function QuoteShare({ source, children }: { source: QuoteSource; 
     return () => observer.disconnect()
   }, [])
 
-  const validSelection = prepareQuote(selected)
+  const tooLong = !verified && !!selected && !prepareQuote(selected)
   function open(text: string) {
     setComposing(text)
     setSelected('')
@@ -136,7 +137,7 @@ export default function QuoteShare({ source, children }: { source: QuoteSource; 
     {!selected && reachedEnd && <aside className="quote-invitation" aria-label="문장 카드 안내">
       <button className="quote-invitation-compact" type="button" onClick={() => open(source.quote)}><span aria-hidden="true">“</span> 문장 카드 만들기 <span aria-hidden="true">”</span></button>
     </aside>}
-    {selected && composing === null && <div className="quote-selection-bar" role="region" aria-label="선택한 문장 공유"><span>{validSelection ? '이 문장을 간직할까요?' : '240자 이내로 선택해주세요'}</span><button className="quote-selection-create" type="button" disabled={!validSelection} onPointerDown={event => { if (event.pointerType === 'mouse') event.preventDefault() }} onClick={() => validSelection && open(validSelection)}>카드 만들기</button><button className="quote-selection-close" type="button" aria-label="문장 공유 닫기" onClick={() => { setSelected(''); window.getSelection()?.removeAllRanges() }}><CloseIcon /></button></div>}
-    {composing !== null && <QuoteComposer source={source} initialText={composing} onClose={() => setComposing(null)} />}
+    {selected && composing === null && <div className="quote-selection-bar" role="region" aria-label="선택한 문장 공유"><span>{verified ? '이 문장을 간직할까요?' : tooLong ? '240자 이내로 선택해주세요' : '원문과 다른 문장은 카드로 만들 수 없습니다'}</span><button className="quote-selection-create" type="button" disabled={!verified} onPointerDown={event => { if (event.pointerType === 'mouse') event.preventDefault() }} onClick={() => verified && open(verified)}>카드 만들기</button><button className="quote-selection-close" type="button" aria-label="문장 공유 닫기" onClick={() => { setSelected(''); window.getSelection()?.removeAllRanges() }}><CloseIcon /></button></div>}
+    {composing !== null && <QuoteComposer source={source} text={composing} onClose={() => setComposing(null)} />}
   </>
 }

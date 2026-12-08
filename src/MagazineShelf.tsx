@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import './MagazineShelf.css'
 
-export type ShelfItem = { id: string; title: string; subtitle: string; label: string; photo: { src: string; alt: string } }
+// photo는 펼친 뒤 이어지는 상세 표지 사진, cover는 책 표지에 쓰는 완성 이미지다.
+export type ShelfItem = { id: string; title: string; subtitle: string; photo: { src: string; alt: string }; cover: { src: string; alt: string } }
 type Controls = { step: (n: number) => void; open: () => void }
 
-// 인쇄된 책등 색. 사진처럼 테마와 관계없이 같은 색을 유지한다.
-const SPINE_COLORS = [
-  { bg: '#713E48', fg: '#F4EDE3' },
-  { bg: '#E9E2D3', fg: '#292924' },
-  { bg: '#2E3A31', fg: '#EDE7D9' },
-  { bg: '#C8B79C', fg: '#2B2620' },
-  { bg: '#262A33', fg: '#E9E4D8' },
-]
 const EASE = 'cubic-bezier(.2,.8,.2,1)'
 const SHEET_EASE = 'cubic-bezier(.76,0,.18,1)'
 const LEAN = -4.5
@@ -91,9 +83,10 @@ export default function MagazineShelf({ items, href }: { items: ShelfItem[]; hre
     function measure() {
       measureBox()
       H = probe.getBoundingClientRect().height
-      ws = H * 0.15
+      // 얇은 잡지 두께. 책등 폭은 표지 높이의 5.5%다.
+      ws = H * 0.055
       d = H * 210 / 297
-      gap = H * 0.035
+      gap = H * 0.012
       section!.style.setProperty('--h', `${H}px`)
       section!.style.setProperty('--ws', `${ws}px`)
       section!.style.setProperty('--d', `${d}px`)
@@ -150,11 +143,14 @@ export default function MagazineShelf({ items, href }: { items: ShelfItem[]; hre
       const index = mod(Math.round(s), count)
       saveStart(index)
       const rect = coverRect()
-      sheet.querySelector('img')!.src = items[index].photo.src
+      const [photo, coverLayer] = sheet.querySelectorAll('img')
+      photo.src = items[index].photo.src
+      coverLayer.src = items[index].cover.src
       sheet.style.transformOrigin = `${rect.x}px ${rect.y}px`
       sheet.style.visibility = 'visible'
       // 표지 사진이 화면을 채운 뒤 같은 사진의 상세 표지로 이어진다.
-      sheet.querySelector('.veil')!.animate([{ opacity: 0.15 }, { opacity: 0 }], { duration: reduce ? 1 : 1050, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'both' })
+      // 표지 이미지가 커지는 동안 상세 표지 사진으로 넘어간다.
+      coverLayer.animate([{ opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0 }], { duration: reduce ? 1 : 1050, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'both' })
       const animation = sheet.animate(
         [{ clipPath: rect.inset, transform: `rotate(${LEAN}deg)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' }],
         { duration: reduce ? 1 : 1050, easing: SHEET_EASE, fill: 'both' })
@@ -341,25 +337,14 @@ export default function MagazineShelf({ items, href }: { items: ShelfItem[]; hre
           {Array.from({ length: total }, (_, v) => {
             const index = v % count
             const item = items[index]
-            const color = SPINE_COLORS[index % SPINE_COLORS.length]
             return <div className="shelf-tape" key={v}>
-              <div className="shelf-face shelf-sp" style={{ '--sp-bg': color.bg, '--sp-fg': color.fg } as CSSProperties}>
+              <div className="shelf-face shelf-sp">
                 <span className="no">{pad(index)}</span>
-                <span className="ph"><img src={item.photo.src} alt="" decoding="async" draggable={false} /></span>
                 <span className="tt">{item.title}</span>
-                <span className="mk" />
                 <span className="shelf-veil" />
               </div>
               <div className="shelf-face shelf-cv">
-                <img src={item.photo.src} alt="" decoding="async" draggable={false} />
-                <span className="shade" />
-                <span className="print">
-                  <span className="mast">PITCHSIDE</span>
-                  <span className="issue">FAN MAGAZINE · 2026 AUTUMN</span>
-                  <strong className="ttl">{item.title}</strong>
-                  <span className="sub">{item.subtitle}</span>
-                  <span className="lb">{item.label}</span>
-                </span>
+                <img src={item.cover.src} alt="" decoding="async" draggable={false} />
                 <span className="shelf-veil" />
               </div>
             </div>
@@ -383,6 +368,6 @@ export default function MagazineShelf({ items, href }: { items: ShelfItem[]; hre
       </button>
     </div>
     <div className="mag-shelf-probe" aria-hidden="true" />
-    <div className="mag-shelf-sheet" aria-hidden="true"><img alt="" /><span className="veil" /></div>
+    <div className="mag-shelf-sheet" aria-hidden="true"><img alt="" /><img alt="" /></div>
   </section>
 }

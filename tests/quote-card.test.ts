@@ -52,3 +52,13 @@ test('긴 문장도 크게 보기를 켜면 글자가 커지고 원문은 잘리
     assert.ok(layout.lines.length * layout.size * 1.5 <= 610)
   }
 })
+
+test('카드 문장은 원고에 그대로 있는 글만 허용해 화면에서 고친 글을 막는다', async () => {
+  const { verifyQuote } = await import('../src/quote-card.ts')
+  const passages = ['원정석에는 여러 도시에서 시작된 하루가 모인다.', '응원가가 이어주는 사람들', '서로의 이름을 몰라도 함께 부를 수 있는 노래가 있다.']
+  assert.equal(verifyQuote('여러 도시에서  시작된 하루', passages), '여러 도시에서 시작된 하루')
+  assert.equal(verifyQuote('하루가 모인다.\n\n응원가가 이어주는 사람들\n서로의 이름을', passages), '하루가 모인다. 응원가가 이어주는 사람들 서로의 이름을')
+  assert.equal(verifyQuote('여러 도시에서 우승한 하루', passages), null)
+  assert.equal(verifyQuote('하루가 모인다.\n조작된 문단', passages), null)
+  assert.equal(verifyQuote(' \n ', passages), null)
+})

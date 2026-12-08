@@ -38,7 +38,20 @@ export const cardPalettes = [
   { id: 'charcoal', name: '차콜', background: '#222521', panel: '#373c35', ink: '#f4f0e4', muted: '#d0d1c5' },
 ] as const
 
-export type QuoteSource = { title: string; author: string; date: string; quote: string }
+// passages는 기사 원고 데이터의 문단·제목·인용문이다. 카드 문장은 화면의 글자가 아니라 이 원고와 맞춰 본다.
+export type QuoteSource = { title: string; author: string; date: string; quote: string; passages: string[] }
+
+const normalizeSpace = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+// 개발자 도구로 화면의 글을 고쳐도 원고에 없는 문장은 카드로 만들지 않는다.
+// 선택 영역이 문단을 넘으면 줄바꿈으로 나뉘므로 조각마다 원고 안에 그대로 있는지 확인한다.
+export function verifyQuote(selection: string, passages: string[]): string | null {
+  const pieces = selection.split(/\n+/).map(normalizeSpace).filter(Boolean)
+  if (!pieces.length) return null
+  const sources = passages.map(normalizeSpace)
+  if (!pieces.every(piece => sources.some(source => source.includes(piece)))) return null
+  return prepareQuote(pieces.join(' '))
+}
 
 export async function createQuoteCard(source: QuoteSource, text: string, paletteIndex: number, large: boolean): Promise<Blob> {
   await document.fonts.load('600 48px Pretendard')
