@@ -23,8 +23,8 @@ function MagazineText({ text }: { text: string }) {
 
 const plain = (text: string) => parseMagazineText(text).map(part => part.text).join('')
 
-// 본문 사이에 들어가는 사진의 크기. 본문 열에 맞추지 않고 화면 가장자리까지 넓힌다.
-const bodyFigures = ['bleed-right', 'full', 'bleed-left'] as const
+// 본문 사이에 들어가는 사진의 크기. 본문 열에 맞추지 않고 화면 전체를 덮거나 가장자리까지 넓힌다.
+const bodyFigures = ['full', 'band', 'bleed-left'] as const
 
 function MagazineDetail({ article }: { article: ReaderArticle }) {
   const feature = features.find(item => item.id === article.id)

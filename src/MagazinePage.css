@@ -69,14 +69,12 @@
 /* 가로로 긴 띠 사진: 화면 폭 전체 */
 .mag-figure.is-band { margin-bottom: clamp(64px, 9vw, 128px); }
 .mag-figure.is-band .mag-photo { height: clamp(240px, 42vw, 620px); }
-/* 오른쪽 가장자리에 붙은 세로 사진 */
-.mag-figure.is-bleed-right { width: min(62vw, 900px); margin: clamp(64px, 9vw, 128px) 0 clamp(64px, 9vw, 128px) auto; }
-.mag-figure.is-bleed-right .mag-photo { aspect-ratio: 4 / 5; max-height: 110svh; }
+.mag-body .mag-figure.is-band { margin-block: clamp(64px, 9vw, 128px); }
 /* 화면 전체를 덮는 사진 */
 .mag-figure.is-full { margin-block: clamp(72px, 10vw, 144px); }
 .mag-figure.is-full .mag-photo { height: 100svh; }
 /* 왼쪽 가장자리에 붙은 가로 사진 */
-.mag-figure.is-bleed-left { width: min(78vw, 1200px); margin: clamp(64px, 9vw, 128px) auto clamp(64px, 9vw, 128px) 0; }
+.mag-figure.is-bleed-left { width: 78vw; margin: clamp(64px, 9vw, 128px) auto clamp(64px, 9vw, 128px) 0; }
 .mag-figure.is-bleed-left .mag-photo { aspect-ratio: 16 / 9; }
 
 .mag-body { font: 400 19px/2.05 var(--mag-serif); letter-spacing: -.2px; }
@@ -117,7 +115,6 @@
   .mag-body section > p { margin-bottom: 26px; }
   .mag-body blockquote { margin-block: 40px; }
   .mag-body blockquote > p { font-size: 24px; }
-  .mag-figure.is-bleed-right { width: 86vw; }
   .mag-figure.is-full .mag-photo { height: 80svh; }
   .mag-figure.is-bleed-left { width: 92vw; }
   .mag-detail-end { margin-bottom: 56px; flex-direction: column; align-items: flex-start; }
