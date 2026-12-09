@@ -41,10 +41,18 @@
 .shelf-sp .no { font: 500 calc(var(--ws) * .36)/1 Pretendard, sans-serif; font-variant-numeric: tabular-nums; }
 .shelf-sp .tt { flex: 1; min-height: 0; overflow: hidden; writing-mode: vertical-rl; white-space: nowrap; font: 500 calc(var(--ws) * .44)/1 Pretendard, sans-serif; letter-spacing: .02em; }
 
-/* 표지: 오른쪽 옆면, 폭 --d(A4 비율). 올린 표지 이미지만 보여준다. */
+/* 표지: 오른쪽 옆면, 폭 --d(A4 비율). 표지 사진 위에 잡지 제호와 이야기 제목을 인쇄한다. */
 /* 회전한 면에 overflow: hidden을 주면 Chrome에서 클릭 판정이 사라지므로 표지는 잘라내지 않는다. */
-.shelf-cv { overflow: visible; width: var(--d); left: calc(var(--d) / -2); transform: rotateY(90deg) translateZ(calc(var(--ws) / 2)); background: #fff; }
-.shelf-cv > img { position: absolute; inset: 0; border-radius: inherit; }
+.shelf-cv { overflow: visible; width: var(--d); left: calc(var(--d) / -2); transform: rotateY(90deg) translateZ(calc(var(--ws) / 2)); background: #353c32; color: #fff8ed; box-shadow: 0 30px 60px -28px rgba(0,0,0,.75); }
+.shelf-cv > img,.shelf-cv .shade { position: absolute; inset: 0; border-radius: inherit; }
+.shelf-cv .shade { position: absolute; inset: 0; background: linear-gradient(180deg, #11170c70, transparent 36%, transparent 50%, #11170ce0); }
+.shelf-cv .print { position: absolute; inset: calc(var(--d) * .07); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.shelf-cv .mast { font: 400 calc(var(--d) * .16)/1 'Iowan Old Style', 'Bodoni MT', Georgia, serif; letter-spacing: -.05em; }
+.shelf-cv .issue { margin-top: calc(var(--d) * .035); font: 500 calc(var(--d) * .032)/1 Pretendard, sans-serif; letter-spacing: .24em; }
+.shelf-cv .ttl { margin-top: auto; font: 400 calc(var(--d) * .105)/1.4 var(--mag-serif); letter-spacing: -.03em; word-break: keep-all; }
+.shelf-cv .sub { margin-top: calc(var(--d) * .03); font: 400 calc(var(--d) * .04)/1.5 Pretendard, sans-serif; }
+.shelf-cv .lb { margin-top: calc(var(--d) * .05); font: 600 calc(var(--d) * .028)/1 Pretendard, sans-serif; letter-spacing: .24em; }
+.shelf-cv .lb { text-transform: uppercase; }
 
 .mag-shelf-play { position: absolute; z-index: 5; left: calc(50% - var(--d) / 2 - 6px); top: calc(50% + var(--h) * .36); width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; display: grid; place-items: center; border: 1px solid var(--shelf-ink); border-radius: 50%; background: var(--shelf-bg); color: var(--shelf-ink); transform: scale(0); }
 .mag-shelf-play svg { margin-left: 2px; }

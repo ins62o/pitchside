@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './MagazineShelf.css'
 
 // photo는 펼친 뒤 이어지는 상세 표지 사진, cover는 책 표지에 쓰는 완성 이미지다.
-export type ShelfItem = { id: string; title: string; subtitle: string; photo: { src: string; alt: string }; cover: { src: string; alt: string } }
+export type ShelfItem = { id: string; title: string; subtitle: string; label: string; photo: { src: string; alt: string }; cover: { src: string; alt: string } }
 type Controls = { step: (n: number) => void; open: () => void }
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)'
@@ -345,6 +345,14 @@ export default function MagazineShelf({ items, href }: { items: ShelfItem[]; hre
               </div>
               <div className="shelf-face shelf-cv">
                 <img src={item.cover.src} alt="" decoding="async" draggable={false} />
+                <span className="shade" />
+                <span className="print">
+                  <span className="mast">PITCHSIDE</span>
+                  <span className="issue">FAN MAGAZINE · 2026 AUTUMN</span>
+                  <strong className="ttl">{item.title}</strong>
+                  <span className="sub">{item.subtitle}</span>
+                  <span className="lb">{item.label}</span>
+                </span>
                 <span className="shelf-veil" />
               </div>
             </div>
